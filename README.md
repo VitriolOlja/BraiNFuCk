@@ -27,6 +27,11 @@ Generate the parser and supporting files:
 bnfc -m -c Brainfuck.cf
 ```
 
+(Note this will override the MakeFile, 
+which specifies how how the Interpreter should be built, 
+so restore the MakeFile after building, either with git
+or with the generated backup `.bak` file.) 
+
 Build the interpreter:
 
 ```bash
