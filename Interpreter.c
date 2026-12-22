@@ -28,7 +28,7 @@ void usage(void) {
 #define HASH_SENTINEL INT64_MAX
 typedef struct HashNode {
   int64_t key;
-  int64_t value;
+  uint8_t value;
 } HashNode;
 
 typedef struct HashMap {
@@ -41,7 +41,7 @@ typedef struct HashMap {
 static void fillWithSentinel(HashNode *l, size_t cap) {
   //we really only need to set the key, but I am guessing that it might even be 
   //faster to just set all memoryto same value (SIMD? ) 
-  constexpr HashNode empty = {HASH_SENTINEL, HASH_SENTINEL};
+  constexpr HashNode empty = {HASH_SENTINEL, (uint8_t)HASH_SENTINEL};
   for(size_t i = 0; i < cap; ++i) {
     l[i] = empty;
   }
@@ -80,7 +80,7 @@ static uint64_t hash_int64(int64_t key)
 static void insertIntoArray(
     HashMap *h,
     int64_t key,
-    int64_t value
+    int8_t value
 ) {
     uint64_t index = hash_int64(key) % h->capacity;
 
@@ -127,7 +127,7 @@ void reHash(HashMap *h, uint64_t sz_multiplier) {
 
 }
 
-int64_t* getValue(HashMap *h, int64_t key) {
+uint8_t* getValue(HashMap *h, int64_t key) {
   uint64_t index = hash_int64(key) % h->capacity;
   
   while (h->l[index].key != HASH_SENTINEL) {
@@ -140,7 +140,7 @@ int64_t* getValue(HashMap *h, int64_t key) {
   return NULL;
 }
 
-void updateHashMap(HashMap *h, int64_t key, int64_t value) {
+void updateHashMap(HashMap *h, int64_t key, uint8_t value) {
   //check size of hashmap compared to capacity, 
   //if we need to reallocate and rehash.
   size_t load_factor = 100 * h->size / h->capacity;
@@ -173,29 +173,60 @@ void freeState(State* s) {
   freeHashMap(s->h);
 }
 
+
+void interPret_Instructions(ListInstruction l, State *s);
+
 void interPret_Instruction(Instruction i, State *s) {
   // is_IInc, is_IDec, is_IMovR, is_IMovL, is_IOut, is_ILoop 
   switch(i->kind) {
     case is_IInc: {
       //update state at current pointer
-      int64_t *val = getValue(&s->h, s->pointer);
+      uint8_t *val = getValue(&s->h, s->pointer);
       updateHashMap(&s->h, s->pointer, val ? *val + 1 : 1);
       return;
     }
-    case is_IDec:
-      return;
-    case is_IMovR:
-      return;
-    case is_IMovL:
-      return;
-    case is_IOut: {
-      int64_t *val = getValue(&s->h, s->pointer);
-      // printf("int value: %ld\n", val ? *val : 0);
-      printf("%c", (int)(val ? *val : 0));
+    case is_IDec : {
+      uint8_t *val = getValue(&s->h, s->pointer);
+      updateHashMap(&s->h, s->pointer, val ? *val - 1 : 0xFF);
       return;
     }
-    case is_ILoop:
+    case is_IMovR: {
+      ++s->pointer;
       return;
+    }
+    case is_IMovL: {
+      --s->pointer;
+      return;
+    }
+    case is_IOut: {
+      uint8_t *val = getValue(&s->h, s->pointer);
+      // printf("int value: %ld\n", val ? *val : 0);
+      putchar(val ? *val : 0);
+      return;
+    }
+    case is_IIn: {
+      int byte = getchar();
+
+      if (byte != EOF) {
+        updateHashMap(&s->h, s->pointer, (uint8_t) byte);
+      }
+      //else {
+      //  updateHashMap(&s->h, s->pointer, 0);
+      //} // because we assume 0 if its not saved anything in the hashmap we dont ned to save it.
+      return;
+    }
+    case is_ILoop: {
+
+      while(1) {
+        uint8_t *val = getValue(&s->h, s->pointer);
+        if (!val || *val == 0) {
+          break;
+        }
+        //value is nonzero execute instructions in loop.
+        interPret_Instructions(i->u.iLoop_.listinstruction_, s);
+      }
+      return;
+    }
     default:
       return;
   }

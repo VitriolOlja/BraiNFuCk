@@ -3,9 +3,10 @@ PDef. Program ::= [Instruction];
 separator Instruction "";
 
 
-IInc. Instruction ::= "+";
-IDec. Instruction ::= "-";
-IMovR. Instruction ::= ">";
-IMovL. Instruction ::= "<";
-IOut. Instruction ::= ".";
-ILoop. Instruction ::= "[" [Instruction] "]";
+IInc.   Instruction   ::= "+";
+IDec.   Instruction   ::= "-";
+IMovR.  Instruction   ::= ">";
+IMovL.  Instruction   ::= "<";
+IOut.   Instruction   ::= ".";
+IIn.    Instruction   ::= ",";
+ILoop.  Instruction   ::= "[" [Instruction] "]";
