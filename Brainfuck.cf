@@ -2,6 +2,7 @@ PDef. Program ::= [Instruction];
 
 separator Instruction "";
 
+comment "//";
 
 IInc.   Instruction   ::= "+";
 IDec.   Instruction   ::= "-";
