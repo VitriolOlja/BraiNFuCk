@@ -1,5 +1,64 @@
+# Brainfuck Interpreter in C
+
+A Brainfuck interpreter written in C, using [BNFC](https://bnfc.digitalgrammars.com/) to generate the parser.
+
+This project started as an exploration in understanding how BNFC's C backend works, how generated abstract syntax trees are structured in C, and how to use them to implement an interpreter.
+It was a small daily side project, after completion of the labs in the Programming Language Technology course where we wrote a Typechecker, Interpreter and Code Generator for C--,
+and a Interpreter for a small haskell-like functional language. However the course recommended implementing the backend in Java or Haskell,
+but I wanted to test and look into the C backend.
+
+## Dependencies
+
+The project uses:
+
+- **C** — implementation of the interpreter.
+- **BNFC** — generates the parser frontend and abstract syntax tree.
+- **Flex** — generates the lexer.
+- **Bison** — generates the parser.
+- **GCC** — compiles the C source files.
+- **Make** — builds the project.
+- **Bash** — runs the test suite.
+
+## Building
+
+Generate the parser and supporting files:
+
+```bash
+bnfc -m -c Brainfuck.cf
+```
+
+Build the interpreter:
+
+```bash
+make Interpreter
+```
+
+## Running
+
+Run a Brainfuck program:
+
+```bash
+./Interpreter program.bf
+```
+
+Provide input to the interpreted program through stdin:
+
+```bash
+./Interpreter program.bf < program.in
+```
+
+## Running tests
+
+Run the test suite:
+
+```bash
+./testsuite/run.sh
+```
+
+The tests use `.bf` files for programs, optional `.in` files for program input, and `.out` files for expected output.
 
 
+## Implementation process description: (a little messy right now) 
 Using the general guide for brainfuck, 
 to guide my implementation.
 
