@@ -1,0 +1,43 @@
+# BNFC generated files
+Absyn.c
+Absyn.h
+Buffer.c
+Buffer.h
+Printer.c
+Printer.h
+Skeleton.c
+Skeleton.h
+Test.c
+
+# Flex generated files
+Lexer.c
+
+# Bison generated files
+Parser.c
+Parser.h
+Bison.h
+
+# Generated grammar outputs
+*.y
+*.l
+
+# Generated documentation
+*.tex
+*.aux
+*.log
+*.pdf
+*.dvi
+*.ps
+
+# C build artifacts
+*.o
+*.a
+*.so
+
+# Executables
+Interpreter
+Test*
+
+# Backup files
+*.bak
+*~
