@@ -321,8 +321,34 @@ Interpreter.o : Interpreter.c Parser.h Absyn.h
 Notice that I have pretty much just copied the implementation
 of the make instructions for the Test. 
 
+# Creating the test harness. 
+
+Allowing the program to also be part from stdin is problematic. 
+Right now we can do 
+
+```bash
+./Interpreter < testsuite/good/good01.bf
+```
+
+However we would like to do
+
+```bash
+./Interpreter testsuite/good/good01.bf < testsuite/good/good01.in
+```
+
+This will make it easier to script the testing.
 
 
+Essentially this should only amount to simplifying some code
+in the main function. 
 
-
+```c
+if (filename) {
+    input = fopen(filename, "r");
+    if (!input) {
+      usage();
+      exit(1);
+    }
+  }
+```
 
